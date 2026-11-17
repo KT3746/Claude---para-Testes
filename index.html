@@ -1649,7 +1649,13 @@ const PHASES = [
   { at: 0, eyebrow: 'Fase 1', title: 'Pôr do sol' },
   { at: 2500, eyebrow: 'Fase 2 · luzes de navegação acesas', title: 'Crepúsculo' },
   { at: 5000, eyebrow: 'Fase 3 · cristais em dobro e comportas de gelo', title: 'Noite da aurora' },
+  { at: 9000, eyebrow: 'Fase 4 · você voou a noite inteira', title: 'Amanhecer' },
 ];
+// Altura do sol conforme a distância: pôr do sol → noite → e, para quem chega longe, o amanhecer.
+function skyElevation(d) {
+  if (d < 8000) return lerp(SUN_ELEV, -9, smooth(0, 5500, d));
+  return lerp(-9, 6, smooth(8000, 11000, d));
+}
 function showPhase(i) {
   const ph = PHASES[i], el = $('phase');
   $('phase-eyebrow').textContent = ph.eyebrow;
@@ -2367,7 +2373,7 @@ function frame() {
   }
 
   // Hora do dia acompanha a distância voada
-  const targetElev = G.state === 'attract' ? SUN_ELEV : lerp(SUN_ELEV, -9, smooth(0, 5500, G.dist));
+  const targetElev = G.state === 'attract' ? SUN_ELEV : skyElevation(G.dist);
   if (Math.abs(targetElev - PHASE.elev) > 0.01) setSunElevation(targetElev);
   if (G.state === 'play') while (G.phase + 1 < PHASES.length && G.dist >= PHASES[G.phase + 1].at) showPhase(++G.phase);
   auroraMat.uniforms.uTime.value = time;
@@ -2523,6 +2529,7 @@ setMuted(muted);
 updateBest();
 for (let z = -250; z > -SPAWN_AHEAD; z -= 140) { addGate(rand(-18, 18), z); spawnCrystals(z + 70, 50); addScenic(z); }
 window.__fendaReady = true;
+window.__fenda = { G, P, PHASE }; // para testes automatizados
 frame();
 </script>
 </body>

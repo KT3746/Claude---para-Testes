@@ -62,6 +62,7 @@ O sol se põe enquanto você voa:
 | 0 km | Pôr do sol |
 | 2,5 km | Crepúsculo: hora azul, primeiras estrelas e luzes de navegação em destaque |
 | 5 km | Noite da aurora: aurora boreal refletida na água; cristais valem o dobro |
+| 9 km | Amanhecer: o sol volta a nascer para quem voou a noite inteira |
 
 Três vidas no início. Velocidade e densidade de obstáculos aumentam com a distância. O recorde fica salvo no navegador.
 
