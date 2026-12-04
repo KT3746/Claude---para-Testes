@@ -306,6 +306,8 @@
   .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
   .btn-primary:disabled { opacity: 0.55; cursor: progress; transform: none; filter: none; }
   .hint { color: var(--text-dim); font-size: 13px; }
+  .version-link { margin: 0; font-size: 13px; color: var(--text-dim); }
+  .version-link a { color: var(--text); }
   button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 20px; margin: 0; }
@@ -433,6 +435,7 @@
     <button id="btn-start" class="btn-primary" type="button" disabled>Carregando…</button>
     <span class="hint" id="best-start">Recorde: 0 pontos</span>
   </div>
+  <p class="version-link">Versão original. <a href="marcos/">Jogar a versão com farol, vila e igreja →</a></p>
   <p id="fatal" hidden></p>
 </section>
 
