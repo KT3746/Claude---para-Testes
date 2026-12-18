@@ -158,6 +158,7 @@
   .chip.shield { color: #8ccaff; }
   .chip.magnet { color: #ff8a93; }
   .chip.turbo { color: #ffd466; }
+  .chip.slow { color: #d2b8ff; }
 
   .mission {
     position: absolute;
@@ -1555,6 +1556,7 @@ const POWER = {
   magnet: { name: 'Ímã', color: 0xff4a5a },
   turbo: { name: 'Fúria', color: 0xffc23d },
   life: { name: 'Vida extra', color: 0xff6f96 },
+  slow: { name: 'Calma', color: 0xb98cff },
 };
 function extrude(shape) {
   const g = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2, curveSegments: 18 });
@@ -1569,6 +1571,9 @@ const iconGeos = {
   life: extrude(new THREE.Shape().moveTo(0, -0.9).bezierCurveTo(-0.2, -0.7, -1.0, -0.2, -1.0, 0.3)
     .bezierCurveTo(-1.0, 0.8, -0.4, 1.05, 0, 0.6).bezierCurveTo(0.4, 1.05, 1.0, 0.8, 1.0, 0.3)
     .bezierCurveTo(1.0, -0.2, 0.2, -0.7, 0, -0.9)),
+  // ampulheta
+  slow: extrude(new THREE.Shape().moveTo(-0.7, 1).lineTo(0.7, 1).lineTo(0.12, 0).lineTo(0.7, -1)
+    .lineTo(-0.7, -1).lineTo(-0.12, 0).lineTo(-0.7, 1)),
   magnet: (() => {
     const arc = new THREE.TorusGeometry(0.55, 0.2, 12, 32, Math.PI);
     arc.rotateZ(Math.PI);
@@ -1598,7 +1603,7 @@ function addPower(kind, x, y, z) {
   e.obj.position.set(x, y, z);
 }
 function spawnPower(z) {
-  const bag = ['shield', 'shield', 'magnet', 'magnet', 'turbo', 'turbo'];
+  const bag = ['shield', 'shield', 'magnet', 'magnet', 'turbo', 'turbo', 'slow', 'slow'];
   if (G.lives < MAX_LIVES) bag.push('life');
   const kind = bag[Math.floor(Math.random() * bag.length)];
   for (let tries = 0; tries < 8; tries++) {
@@ -1637,7 +1642,7 @@ const G = {
   state: 'attract', speed: 45, dist: 0, points: 0, gates: 0, gateStreak: 0, crystals: 0,
   combo: 0, comboT: 0, maxCombo: 0, nearMiss: 0, tricks: 0, powerups: 0, missionsDone: 0,
   lives: 3, invul: 0, energy: 0.5, boosting: false, shake: 0, spawnAcc: 0, overT: 0,
-  nextPower: 600, shieldOn: false, magnetT: 0, turboT: 0,
+  nextPower: 600, shieldOn: false, magnetT: 0, turboT: 0, slowT: 0,
   best: Number(store.get(BEST_KEY)) || 0,
 };
 const P = {
@@ -1891,6 +1896,7 @@ function updateHud() {
   if (G.shieldOn) active.push(['shield', 'Escudo', 1]);
   if (G.magnetT > 0) active.push(['magnet', `Ímã ${Math.ceil(G.magnetT)}s`, G.magnetT / 10]);
   if (G.turboT > 0) active.push(['turbo', `Fúria ${Math.ceil(G.turboT)}s`, G.turboT / 6]);
+  if (G.slowT > 0) active.push(['slow', `Calma ${Math.ceil(G.slowT)}s`, G.slowT / 8]);
   const key = active.map((a) => a[1]).join('|');
   if (key !== powersKey) {
     powersKey = key;
@@ -2015,7 +2021,7 @@ function startGame() {
   Object.assign(G, {
     state: 'play', dist: 0, points: 0, gates: 0, gateStreak: 0, crystals: 0, combo: 0, comboT: 0, maxCombo: 0,
     nearMiss: 0, tricks: 0, powerups: 0, missionsDone: 0, lives: 3, invul: 1.2, energy: 0.5, boosting: false,
-    spawnAcc: 0, overT: 0, nextPower: 500, shieldOn: false, magnetT: 0, turboT: 0,
+    spawnAcc: 0, overT: 0, nextPower: 500, shieldOn: false, magnetT: 0, turboT: 0, slowT: 0,
     time: 0, recT: 0, startZ: P.z,
   });
   rec.d = []; rec.x = []; rec.y = []; rec.r = [];
@@ -2126,6 +2132,7 @@ function collectPower(e) {
   if (k === 'shield') { G.shieldOn = true; shieldMesh.visible = true; }
   else if (k === 'magnet') G.magnetT = 10;
   else if (k === 'turbo') G.turboT = 6;
+  else if (k === 'slow') G.slowT = 8;
   else if (k === 'life') { G.lives = Math.min(MAX_LIVES, G.lives + 1); updateLives(); }
   award(50, POWER[k].name, 'power');
   const col = new THREE.Color(POWER[k].color).multiplyScalar(2);
@@ -2145,7 +2152,7 @@ function gameOver() {
   G.state = 'over';
   G.overT = 0;
   G.boosting = false;
-  G.turboT = 0; G.magnetT = 0; G.shieldOn = false; shieldMesh.visible = false;
+  G.turboT = 0; G.magnetT = 0; G.slowT = 0; G.shieldOn = false; shieldMesh.visible = false;
   P.vy = 2;
   P.spin = rand(1.5, 3) * (Math.random() < 0.5 ? -1 : 1);
   noiseHit(1.4, 2400, 0.7);
@@ -2280,6 +2287,7 @@ function frame() {
     if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) { G.comboT = 0; G.combo = 0; } }
     G.magnetT = Math.max(0, G.magnetT - dt);
     G.turboT = Math.max(0, G.turboT - dt);
+    G.slowT = Math.max(0, G.slowT - dt);
   }
 
   // Velocidade
@@ -2291,6 +2299,7 @@ function frame() {
     G.boosting = wantMotor && G.energy > 0.02;
     if (G.boosting) { G.energy = Math.max(0, G.energy - dt * 0.24); target *= 1.4; }
     if (G.turboT > 0) target *= 1.5;
+    if (G.slowT > 0) target *= 0.6; // Calma: desacelera para atravessar trechos difíceis
   } else target = G.speed * 0.985;
   G.speed += (target - G.speed) * Math.min(1, dt * (G.state === 'over' ? 0.8 : 1.6));
   const dz = G.speed * dt;

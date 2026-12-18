@@ -50,6 +50,7 @@ O jogo grava o seu voo. Quando você bate o recorde, esse voo vira um planador t
 | --- | --- |
 | Escudo (azul) | Aguenta uma batida |
 | Ímã (vermelho) | Puxa os cristais próximos por 10 s |
+| Calma (roxo, ampulheta) | Desacelera o planador por 8 s para atravessar trechos difíceis |
 | Fúria (amarelo) | 6 s mais rápido e invencível; pulveriza as rochas no caminho |
 | Vida (rosa) | Uma vida a mais, até 5 |
 
