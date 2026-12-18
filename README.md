@@ -65,6 +65,8 @@ O sol se põe enquanto você voa:
 | 5 km | Noite da aurora: aurora boreal refletida na água; cristais valem o dobro |
 | 9 km | Amanhecer: o sol volta a nascer para quem voou a noite inteira |
 
+Pinturas do planador (Aurora, Ouro e Noite) se liberam com o recorde de pontos e são escolhidas na tela inicial.
+
 Três vidas no início. Velocidade e densidade de obstáculos aumentam com a distância. O recorde fica salvo no navegador.
 
 ## Visual

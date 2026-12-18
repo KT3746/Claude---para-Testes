@@ -279,6 +279,11 @@
   .lede b { font-weight: 600; }
   .signal { color: var(--signal); }
   .crystal { color: #9ff0ff; }
+  .liveries { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+  .liveries button { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .liveries button.on { border-color: #fff; background: rgba(255,255,255,.18); }
+  .liveries button:disabled { opacity: .45; cursor: default; }
+  .liveries i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
   .powers-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; font-size: 14px; }
 
   dl.controls { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; align-items: baseline; }
@@ -423,7 +428,9 @@
     <li><b style="color:#ff8a93">Ímã</b> puxa os cristais</li>
     <li><b style="color:#ffd466">Fúria</b> atravessa rochas</li>
     <li><b style="color:#ff9ab6">Vida</b> extra, até 5</li>
+    <li><b style="color:#d2b8ff">Calma</b> desacelera por 8 s</li>
   </ul>
+  <div class="liveries" id="liveries" aria-label="Pintura do planador"></div>
   <dl class="controls">
     <dt class="label">Pilotar</dt><dd class="desk">Mouse, <kbd>WASD</kbd> ou setas</dd><dd class="touch">Arraste o dedo em qualquer lugar da tela</dd>
     <dt class="label">Motor</dt><dd class="desk">Segure <kbd>Espaço</kbd> ou o botão do mouse</dd><dd class="touch">Segure o botão Motor, no canto direito</dd>
@@ -1083,6 +1090,7 @@ const propDisc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 40), new THREE.Me
 {
   const paint = new THREE.MeshPhysicalMaterial({ color: 0xf3f2ee, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
   const trim = new THREE.MeshPhysicalMaterial({ color: 0xc81d25, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15, side: THREE.DoubleSide });
+  ship.userData.paint = paint; ship.userData.trim = trim; // para trocar a pintura
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x0e1418, roughness: 0.03, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82, envMapIntensity: 1.6 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.6 });
 
@@ -2174,6 +2182,7 @@ function gameOver() {
   $('o-combo').textContent = fmt(G.maxCombo);
   $('o-missions').textContent = fmt(G.missionsDone);
   updateBest();
+  if (record) applyLivery(store.get(LIVERY_KEY) || 'classico');
 }
 
 /* ================= Controles ================= */
@@ -2536,6 +2545,36 @@ function markReady() {
 setTimeout(markReady, 8000);
 setMuted(muted);
 updateBest();
+// Pinturas do planador: as novas se liberam com o recorde de pontos.
+const LIVERIES = [
+  { id: 'classico', nome: 'Clássico', paint: 0xf3f2ee, trim: 0xc81d25, need: 0 },
+  { id: 'aurora', nome: 'Aurora', paint: 0x1f4f5a, trim: 0x38d6ff, need: 2000 },
+  { id: 'ouro', nome: 'Ouro', paint: 0xf2c94c, trim: 0x3a2a10, need: 6000 },
+  { id: 'noite', nome: 'Noite', paint: 0x1a1d2b, trim: 0xb98cff, need: 12000 },
+];
+const LIVERY_KEY = 'fenda-boreal-pintura';
+function applyLivery(id) {
+  const l = LIVERIES.find((x) => x.id === id && G.best >= x.need) || LIVERIES[0];
+  ship.userData.paint.color.setHex(l.paint);
+  ship.userData.trim.color.setHex(l.trim);
+  store.set(LIVERY_KEY, l.id);
+  renderLiveries(l.id);
+}
+function renderLiveries(atual) {
+  const box = $('liveries');
+  box.innerHTML = '';
+  for (const l of LIVERIES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const livre = G.best >= l.need;
+    b.disabled = !livre;
+    b.classList.toggle('on', l.id === atual);
+    b.innerHTML = `<i style="background:#${l.paint.toString(16).padStart(6, '0')};box-shadow:inset -5px 0 0 #${l.trim.toString(16).padStart(6, '0')}"></i>${l.nome}${livre ? '' : ` · 🔒 ${fmt(l.need)} pts`}`;
+    b.addEventListener('click', () => applyLivery(l.id));
+    box.append(b);
+  }
+}
+applyLivery(store.get(LIVERY_KEY) || 'classico');
 for (let z = -250; z > -SPAWN_AHEAD; z -= 140) { addGate(rand(-18, 18), z); spawnCrystals(z + 70, 50); addScenic(z); }
 window.__fendaReady = true;
 window.__fenda = { G, P, PHASE }; // para testes automatizados
